@@ -11,7 +11,6 @@ exports.searchSongs = async (req, res) => {
   try {
     let searchTerm = query.toLowerCase();
 
-    // 🎯 Category Mapping (balanced – not too strict)
     if (searchTerm === "chill") {
       searchTerm = "lofi chill hindi tamil";
     } 
@@ -37,10 +36,7 @@ exports.searchSongs = async (req, res) => {
       searchTerm = "relax calm music";
     }
 
-    // 🌐 iTunes API
-    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(
-      searchTerm
-    )}&limit=50&media=music`;
+    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(searchTerm)}&limit=50&media=music`;
 
     const response = await axios.get(url);
 
@@ -48,20 +44,12 @@ exports.searchSongs = async (req, res) => {
     const imageCount = {};
 
     let apiSongs = (response.data.results || [])
+      .filter(song => song.previewUrl && song.trackName && song.artistName)
 
-      // ✅ Basic validation
-      .filter(song => 
-        song.previewUrl &&
-        song.trackName &&
-        song.artistName
-      )
-
-      // 🔥 Balanced filtering (NOT TOO STRICT)
       .filter(song => {
         const name = song.trackName.toLowerCase();
         const artist = song.artistName.toLowerCase();
 
-        // ❌ remove only worst results
         if (
           name.includes("mix") ||
           name.includes("collection") ||
@@ -76,20 +64,17 @@ exports.searchSongs = async (req, res) => {
         return true;
       })
 
-      // ✅ Remove duplicate titles
       .filter(song => {
         if (uniqueTitles.has(song.trackName)) return false;
         uniqueTitles.add(song.trackName);
         return true;
       })
 
-      // ✅ Format + fix images
       .map(song => {
         let imageUrl = song.artworkUrl100
           ? song.artworkUrl100.replace("100x100", "500x500")
           : null;
 
-        // 🔥 Handle repeated images
         if (imageUrl) {
           imageCount[imageUrl] = (imageCount[imageUrl] || 0) + 1;
 
@@ -109,7 +94,6 @@ exports.searchSongs = async (req, res) => {
         };
       });
 
-    // 🔥 FALLBACK (IMPORTANT – prevents empty screen)
     if (apiSongs.length === 0) {
       apiSongs = (response.data.results || []).slice(0, 10).map(song => ({
         id: song.trackId,

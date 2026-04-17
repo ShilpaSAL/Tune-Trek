@@ -72,9 +72,23 @@ exports.removeSong = async (req, res) => {
 // GET ALL PLAYLISTS
 exports.getPlaylists = async (req, res) => {
   try {
-    const playlists = await Playlist.find();
+    let playlists = await Playlist.find();
+
+    // ✅ AUTO CREATE if empty
+    if (playlists.length === 0) {
+      const newPlaylist = new Playlist({
+        name: "My Playlist",
+        songs: []
+      });
+
+      await newPlaylist.save();
+
+      playlists = await Playlist.find();
+    }
+
     res.json(playlists);
-  } catch (error) {
-    res.status(500).json({ error: "Failed to fetch playlists" });
+
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };

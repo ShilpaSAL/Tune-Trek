@@ -25,7 +25,8 @@ mongoose
 // API ROUTES
 // --------------------
 app.use("/api/music", musicRoutes);      // 🎵 Search Songs
-app.use("/api/playlist", playlistRoutes); // 🎼 Playlist CRUD
+app.use("/api/playlists", playlistRoutes); // 🎼 Playlist CRUD
+
 
 // --------------------
 // START SERVER

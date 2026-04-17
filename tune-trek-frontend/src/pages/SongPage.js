@@ -33,7 +33,7 @@ function SongPage() {
   useEffect(() => {
     if (audioRef.current && currentSong) {
       audioRef.current.load();
-      audioRef.current.play().catch(() => {});
+      audioRef.current.play().catch(() => { });
       setIsPlaying(true);
     }
   }, [currentIndex, currentSong]);
@@ -48,7 +48,7 @@ function SongPage() {
     if (isPlaying) {
       audioRef.current.pause();
     } else {
-      audioRef.current.play().catch(() => {});
+      audioRef.current.play().catch(() => { });
     }
 
     setIsPlaying(!isPlaying);
@@ -77,36 +77,36 @@ function SongPage() {
     );
   };
 
-const handleAddToPlaylist = async () => {
-  try {
-    const playlists = await getPlaylists(); // ✅ FIX
+  const handleAddToPlaylist = async () => {
+    try {
+      const playlists = await getPlaylists(); // ✅ FIX
 
-    if (!playlists || playlists.length === 0) {
-      alert("No playlist found ❌");
-      return;
+      if (!playlists || playlists.length === 0) {
+        alert("No playlist found ❌");
+        return;
+      }
+
+      const playlistId = playlists[0]._id; // ✅ FIX
+
+      const songData = {
+        trackId: currentSong.id,
+        trackName: currentSong.title,
+        artistName: currentSong.artist,
+        artworkUrl100: currentSong.image,
+        previewUrl: currentSong.audio
+      };
+
+      console.log("Sending:", songData); // 🔍 debug
+
+      await addSongToPlaylist(playlistId, songData);
+
+      alert("Song added to playlist ✅");
+
+    } catch (err) {
+      console.error("Add playlist error:", err);
+      alert("Failed to add song ❌");
     }
-
-    const playlistId = playlists[0]._id; // ✅ FIX
-
-    const songData = {
-      trackId: currentSong.id,
-      trackName: currentSong.title,
-      artistName: currentSong.artist,
-      artworkUrl100: currentSong.image,
-      previewUrl: currentSong.audio
-    };
-
-    console.log("Sending:", songData); // 🔍 debug
-
-    await addSongToPlaylist(playlistId, songData);
-
-    alert("Song added to playlist ✅");
-
-  } catch (err) {
-    console.error("Add playlist error:", err);
-    alert("Failed to add song ❌");
-  }
-};
+  };
 
   return (
     <div className="song-container">
